@@ -1,31 +1,26 @@
 # Blog Backend Application
 
-REST API для блога с постами и комментариями. Построен на Spring Framework, использует PostgreSQL для хранения данных и работает в сервлет-контейнере Tomcat.
-
+REST API для блога с постами и комментариями. Построен на Spring Boot 3.2, использует PostgreSQL для хранения данных, 
+запускается во встроенном сервлет-контейнере.
 ## Технологии
 
-- **Java 21** - основой язык программирования
-- **Spring Framework 6.1** - контейнер, Dependency Injection, транзакции, MVC
+- **Java 21** - основной язык программирования
+- **Spring Boot 3.2** - автоконфигурация, встроенный сервер
 - **Spring Data JDBC** - работа с базой данных
 - **PostgreSQL** - основная база данных
 - **H2 Database** - для интеграционных тестов
-- **Lombok** - сокращение кода (геттеры, сеттеры, билдеры)
+- **Lombok** - сокращение кода
 - **MapStruct** - маппинг между моделями и DTO
-- **Jackson** - JSON сериализация/десериализация
-- **JUnit 5 + Mockito** - юнит-тестирование
+- **JUnit 5 + Mockito** - тестирование
 - **Gradle** - сборка проекта
-- **Tomcat 10.1** - сервлет-контейнер
-
 
 ## Требования
 
-- **Java 21** (JDK 21 или выше)
-- **PostgreSQL** (15.x или выше)
-- **Apache Tomcat** 10.1.x
-- **Gradle** 8.x (или использовать обёртку ./gradlew)
+- Java 21 (JDK 21 или выше)
+- PostgreSQL 15.x или выше
+- Gradle 8.x
 
 ## Сборка
-
 ```bash
 ./gradlew clean build
 ```
@@ -35,11 +30,7 @@ REST API для блога с постами и комментариями. По
 ./gradlew test
 ```
 
-
-## Запуск в tomcat
-
+## Запуск
 ```bash
-cp build/libs/ROOT.war $CATALINA_HOME/webapps/
-
-$CATALINA_HOME/bin/startup.sh
+java -jar build/libs/blog-backend-1.0.0.jar
 ```

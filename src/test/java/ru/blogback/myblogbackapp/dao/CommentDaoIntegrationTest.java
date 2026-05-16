@@ -1,10 +1,16 @@
 package ru.blogback.myblogbackapp.dao;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.data.jdbc.DataJdbcTest;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import ru.blogback.myblogbackapp.config.TestDatabaseConfig;
+import ru.blogback.myblogbackapp.dao.mapper.CommentRowMapper;
 import ru.blogback.myblogbackapp.model.Comment;
 
 import java.util.List;
@@ -12,20 +18,24 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@DataJdbcTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
+@ActiveProfiles("test")
+@Sql(scripts = "/sql/schema.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
+@Import({CommentDaoImpl.class, CommentRowMapper.class, TestDatabaseConfig.class})
 class CommentDaoIntegrationTest {
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
     private CommentDao commentDao;
 
-    @BeforeAll
-    void init() {
-        TestDatabaseConfig.initSchema();
-        commentDao = TestDatabaseConfig.commentDao();
-    }
-
     @BeforeEach
-    void clean() {
-        TestDatabaseConfig.clean();
+    void setUp() {
+        jdbcTemplate.execute("DELETE FROM comments");
+        jdbcTemplate.execute("DELETE FROM posts");
+        jdbcTemplate.execute("INSERT INTO posts (id, title, text) VALUES (1, 'Test Post', 'Content')");
     }
 
     @Test

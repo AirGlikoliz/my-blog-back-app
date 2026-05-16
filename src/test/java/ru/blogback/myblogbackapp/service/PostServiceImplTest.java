@@ -1,5 +1,8 @@
 package ru.blogback.myblogbackapp.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import ru.blogback.myblogbackapp.dao.PostDao;
 import ru.blogback.myblogbackapp.dto.request.PostRequest;
 import ru.blogback.myblogbackapp.dto.request.UpdatePostRequest;
@@ -23,16 +26,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest(classes = PostServiceImpl.class)
 class PostServiceImplTest {
 
-    @Mock
+    @MockBean
     private PostDao postDao;
 
-    @Mock
+    @MockBean
     private PostMapper postMapper;
 
-    @InjectMocks
+    @Autowired
     private PostServiceImpl postService;
 
     private Post post;

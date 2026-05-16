@@ -23,6 +23,8 @@ public interface PostMapper {
     @Mapping(target = "likesCount", constant = "0")
     @Mapping(target = "commentsCount", constant = "0")
     @Mapping(target = "imageBase64", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
     Post toModel(PostRequest request);
 
     //Были ошибки потому что из бд приходит неизменяемая коллекция и генерируемые методы mapstruct не работали

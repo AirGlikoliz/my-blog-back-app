@@ -6,6 +6,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import ru.blogback.myblogbackapp.dao.CommentDao;
 import ru.blogback.myblogbackapp.dao.PostDao;
 import ru.blogback.myblogbackapp.dto.request.CommentRequest;
@@ -22,19 +25,19 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest(classes = CommentServiceImpl.class)
 class CommentServiceImplTest {
 
-    @Mock
+    @MockBean
     private CommentDao commentDao;
 
-    @Mock
+    @MockBean
     private PostDao postDao;
 
-    @Mock
+    @MockBean
     private CommentMapper commentMapper;
 
-    @InjectMocks
+    @Autowired
     private CommentServiceImpl commentService;
 
     private Comment comment;

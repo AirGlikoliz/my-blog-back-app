@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: blog-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/blog_db
+    username: gpay
+    password: ${DB_PASSWORD:gpay}
+    driver-class-name: org.postgresql.Driver
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+logging:
+  level:
+    ru.blogback.blogbackend: DEBUG
+    org.springframework.jdbc.core: DEBUG
