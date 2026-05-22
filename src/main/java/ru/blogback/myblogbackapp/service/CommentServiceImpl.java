@@ -53,10 +53,6 @@ public class CommentServiceImpl implements CommentService {
     public List<CommentResponse> getCommentsByPostId(Long postId) {
         log.info("Fetching comments for post id: {}", postId);
 
-        if (!postDao.existsById(postId)) {
-            throw new ResourceNotFoundException("Post not found with id: " + postId);
-        }
-
         List<Comment> comments = commentDao.findByPostId(postId);
 
         return commentMapper.toResponseList(comments);
@@ -66,16 +62,12 @@ public class CommentServiceImpl implements CommentService {
     public CommentResponse getCommentById(Long postId, Long commentId) {
         log.info("Fetching comment id: {} for post id: {}", commentId, postId);
 
-        if (!postDao.existsById(postId)) {
-            throw new ResourceNotFoundException("Post not found with id: " + postId);
-        }
-
-        if (!commentDao.belongsToPost(commentId, postId)) {
-            throw new ResourceNotFoundException("Comment not found with id: " + commentId + " for post id: " + postId);
-        }
-
         Comment comment = commentDao.findById(commentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Comment not found with id: " + commentId));
+
+        if (!comment.getPostId().equals(postId)) {
+            throw new ResourceNotFoundException("Comment not found with id: " + commentId + " for post id: " + postId);
+        }
 
         return commentMapper.toResponse(comment);
     }
@@ -85,23 +77,12 @@ public class CommentServiceImpl implements CommentService {
     public CommentResponse updateComment(Long postId, Long commentId, UpdateCommentRequest request) {
         log.info("Updating comment id: {} for post id: {}", commentId, postId);
 
-        if (!postDao.existsById(postId)) {
-            throw new ResourceNotFoundException("Post not found with id: " + postId);
-        }
+        Comment comment = commentDao.findById(commentId).orElseThrow(
+                () -> new ResourceNotFoundException("Comment not found with id: " + commentId));
 
-        if (!commentDao.belongsToPost(commentId, postId)) {
+        if (!comment.getPostId().equals(postId)) {
             throw new ResourceNotFoundException("Comment not found with id: " + commentId + " for post id: " + postId);
         }
-
-        if (!request.id().equals(commentId)) {
-            throw new ValidationException("Comment ID in URL does not match ID in request body");
-        }
-
-        if (!request.postId().equals(postId)) {
-            throw new ValidationException("Post ID in URL does not match Post ID in request body");
-        }
-
-        Comment comment = commentDao.findById(commentId).get();
         commentMapper.updateModel(request, comment);
 
         int updated = commentDao.update(comment);
@@ -110,10 +91,8 @@ public class CommentServiceImpl implements CommentService {
             throw new RuntimeException("Failed to update comment with id: " + commentId);
         }
 
-        Comment updatedComment = commentDao.findById(commentId).get();
-
         log.info("Comment updated successfully with id: {}", commentId);
-        return commentMapper.toResponse(updatedComment);
+        return commentMapper.toResponse(comment);
     }
 
     @Override
@@ -121,11 +100,10 @@ public class CommentServiceImpl implements CommentService {
     public void deleteComment(Long postId, Long commentId) {
         log.info("Deleting comment id: {} for post id: {}", commentId, postId);
 
-        if (!postDao.existsById(postId)) {
-            throw new ResourceNotFoundException("Post not found with id: " + postId);
-        }
+        Comment comment = commentDao.findById(commentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Comment not found with id: " + commentId));
 
-        if (!commentDao.belongsToPost(commentId, postId)) {
+        if (!comment.getPostId().equals(postId)) {
             throw new ResourceNotFoundException("Comment not found with id: " + commentId + " for post id: " + postId);
         }
 

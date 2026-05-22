@@ -126,30 +126,4 @@ class CommentDaoIntegrationTest {
         assertEquals(1, deleted);
         assertFalse(commentDao.findById(saved.getId()).isPresent());
     }
-
-    @Test
-    void belongsToPost_True() {
-        Comment comment = Comment.builder()
-                .text("Comment")
-                .postId(1L)
-                .build();
-        Comment saved = commentDao.save(comment);
-
-        boolean belongs = commentDao.belongsToPost(saved.getId(), 1L);
-
-        assertTrue(belongs);
-    }
-
-    @Test
-    void belongsToPost_False() {
-        Comment comment = Comment.builder()
-                .text("Comment")
-                .postId(1L)
-                .build();
-        Comment saved = commentDao.save(comment);
-
-        boolean belongs = commentDao.belongsToPost(saved.getId(), 999L);
-
-        assertFalse(belongs);
-    }
 }

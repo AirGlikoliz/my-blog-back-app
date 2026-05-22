@@ -4,14 +4,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import ru.blogback.myblogbackapp.config.TestDatabaseConfig;
 import ru.blogback.myblogbackapp.dto.request.CommentRequest;
 import ru.blogback.myblogbackapp.dto.request.UpdateCommentRequest;
 import ru.blogback.myblogbackapp.dto.response.CommentResponse;
@@ -25,10 +21,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Import({TestDatabaseConfig.class})
+@WebMvcTest(CommentController.class)
 class CommentControllerTest {
 
     @Autowired
@@ -129,6 +122,69 @@ class CommentControllerTest {
                 .andExpect(jsonPath("$.id").value(1));
 
         verify(commentService, times(1)).updateComment(eq(1L), eq(1L), any(UpdateCommentRequest.class));
+    }
+
+    @Test
+    void updateComment_WithMismatchedIds_ReturnsBadRequest() throws Exception {
+        // given
+        Long postId = 1L;
+        Long commentId = 2L;
+
+        UpdateCommentRequest request = UpdateCommentRequest.builder()
+                .id(1L)
+                .text("Updated comment")
+                .postId(1L)
+                .build();
+
+        // when & then
+        mockMvc.perform(put("/api/posts/{postId}/comments/{commentId}", postId, commentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(commentService, never()).updateComment(anyLong(), anyLong(), any(UpdateCommentRequest.class));
+    }
+
+    @Test
+    void updateComment_WithMismatchedPostId_ReturnsBadRequest() throws Exception {
+        // given
+        Long postId = 1L;
+        Long commentId = 2L;
+
+        UpdateCommentRequest request = UpdateCommentRequest.builder()
+                .id(2L)
+                .text("Updated comment")
+                .postId(999L)
+                .build();
+
+        // when & then
+        mockMvc.perform(put("/api/posts/{postId}/comments/{commentId}", postId, commentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(commentService, never()).updateComment(anyLong(), anyLong(), any(UpdateCommentRequest.class));
+    }
+
+    @Test
+    void updateComment_WithBothIdsMismatched_ReturnsBadRequest() throws Exception {
+        // given
+        Long postId = 1L;
+        Long commentId = 2L;
+
+        UpdateCommentRequest request = UpdateCommentRequest.builder()
+                .id(999L)
+                .text("Updated comment")
+                .postId(888L)
+                .build();
+
+        // when & then
+        mockMvc.perform(put("/api/posts/{postId}/comments/{commentId}", postId, commentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(commentService, never()).updateComment(anyLong(), anyLong(), any(UpdateCommentRequest.class));
     }
 
     @Test

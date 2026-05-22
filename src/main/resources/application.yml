@@ -14,5 +14,5 @@ server:
 
 logging:
   level:
-    ru.blogback.blogbackend: DEBUG
+    ru.blogback.myblogbackapp: DEBUG
     org.springframework.jdbc.core: DEBUG

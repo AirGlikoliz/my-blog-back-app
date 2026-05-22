@@ -1,6 +1,6 @@
 package ru.blogback.myblogbackapp.dao;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -14,16 +14,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@RequiredArgsConstructor
 public class CommentDaoImpl implements CommentDao {
 
     private final JdbcTemplate jdbcTemplate;
     private final CommentRowMapper commentRowMapper;
-
-    @Autowired
-    public CommentDaoImpl(JdbcTemplate jdbcTemplate, CommentRowMapper commentRowMapper) {
-        this.jdbcTemplate = jdbcTemplate;
-        this.commentRowMapper = commentRowMapper;
-    }
 
     @Override
     public Comment save(Comment comment) {
@@ -74,11 +69,5 @@ public class CommentDaoImpl implements CommentDao {
     public int deleteById(Long id) {
         String sql = "DELETE FROM comments WHERE id = ?";
         return jdbcTemplate.update(sql, id);
-    }
-
-    @Override
-    public boolean belongsToPost(Long commentId, Long postId) {
-        String sql = "SELECT EXISTS(SELECT 1 FROM comments WHERE id = ? AND post_id = ?)";
-        return jdbcTemplate.queryForObject(sql, Boolean.class, commentId, postId);
     }
 }

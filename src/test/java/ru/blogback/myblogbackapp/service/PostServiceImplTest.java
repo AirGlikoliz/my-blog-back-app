@@ -1,8 +1,11 @@
 package ru.blogback.myblogbackapp.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import ru.blogback.myblogbackapp.dao.PostDao;
 import ru.blogback.myblogbackapp.dto.request.PostRequest;
 import ru.blogback.myblogbackapp.dto.request.UpdatePostRequest;
@@ -11,12 +14,6 @@ import ru.blogback.myblogbackapp.dto.response.PostsListResponse;
 import ru.blogback.myblogbackapp.exception.ResourceNotFoundException;
 import ru.blogback.myblogbackapp.mapper.PostMapper;
 import ru.blogback.myblogbackapp.model.Post;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,16 +23,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest(classes = PostServiceImpl.class)
+@ExtendWith(MockitoExtension.class)
 class PostServiceImplTest {
 
-    @MockBean
+    @Mock
     private PostDao postDao;
 
-    @MockBean
+    @Mock
     private PostMapper postMapper;
 
-    @Autowired
+    @InjectMocks
     private PostServiceImpl postService;
 
     private Post post;
@@ -184,7 +181,7 @@ class PostServiceImplTest {
         assertNotNull(result);
         assertEquals(1L, result.getId());
 
-        verify(postDao, times(2)).findById(1L);
+        verify(postDao, times(1)).findById(1L);
         verify(postDao, times(1)).update(any(Post.class));
     }
 
@@ -220,7 +217,6 @@ class PostServiceImplTest {
     @Test
     void incrementLikes_Success() {
         // given
-        when(postDao.existsById(1L)).thenReturn(true);
         when(postDao.incrementLikes(1L)).thenReturn(1);
         when(postDao.findById(1L)).thenReturn(Optional.of(post));
         post.setLikesCount(6);
@@ -231,7 +227,6 @@ class PostServiceImplTest {
         // then
         assertEquals(6, result);
 
-        verify(postDao, times(1)).existsById(1L);
         verify(postDao, times(1)).incrementLikes(1L);
     }
 }
