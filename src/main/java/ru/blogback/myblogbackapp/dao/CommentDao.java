@@ -17,6 +17,4 @@ public interface CommentDao {
     int update(Comment comment);
 
     int deleteById(Long id);
-
-    boolean belongsToPost(Long commentId, Long postId);
 }

@@ -1,47 +1,42 @@
 package ru.blogback.myblogbackapp.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.test.context.ActiveProfiles;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 import ru.blogback.myblogbackapp.dto.request.CommentRequest;
 import ru.blogback.myblogbackapp.dto.request.UpdateCommentRequest;
 import ru.blogback.myblogbackapp.dto.response.CommentResponse;
 import ru.blogback.myblogbackapp.service.CommentService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@ExtendWith(MockitoExtension.class)
+@WebMvcTest(CommentController.class)
 class CommentControllerTest {
 
+    @Autowired
     private MockMvc mockMvc;
 
-    @Mock
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
     private CommentService commentService;
 
-    @InjectMocks
-    private CommentController commentController;
-
-    private ObjectMapper objectMapper;
     private CommentResponse commentResponse;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(commentController).build();
-        objectMapper = new ObjectMapper();
-
         commentResponse = CommentResponse.builder()
                 .id(1L)
                 .text("Test comment")
@@ -127,6 +122,69 @@ class CommentControllerTest {
                 .andExpect(jsonPath("$.id").value(1));
 
         verify(commentService, times(1)).updateComment(eq(1L), eq(1L), any(UpdateCommentRequest.class));
+    }
+
+    @Test
+    void updateComment_WithMismatchedIds_ReturnsBadRequest() throws Exception {
+        // given
+        Long postId = 1L;
+        Long commentId = 2L;
+
+        UpdateCommentRequest request = UpdateCommentRequest.builder()
+                .id(1L)
+                .text("Updated comment")
+                .postId(1L)
+                .build();
+
+        // when & then
+        mockMvc.perform(put("/api/posts/{postId}/comments/{commentId}", postId, commentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(commentService, never()).updateComment(anyLong(), anyLong(), any(UpdateCommentRequest.class));
+    }
+
+    @Test
+    void updateComment_WithMismatchedPostId_ReturnsBadRequest() throws Exception {
+        // given
+        Long postId = 1L;
+        Long commentId = 2L;
+
+        UpdateCommentRequest request = UpdateCommentRequest.builder()
+                .id(2L)
+                .text("Updated comment")
+                .postId(999L)
+                .build();
+
+        // when & then
+        mockMvc.perform(put("/api/posts/{postId}/comments/{commentId}", postId, commentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(commentService, never()).updateComment(anyLong(), anyLong(), any(UpdateCommentRequest.class));
+    }
+
+    @Test
+    void updateComment_WithBothIdsMismatched_ReturnsBadRequest() throws Exception {
+        // given
+        Long postId = 1L;
+        Long commentId = 2L;
+
+        UpdateCommentRequest request = UpdateCommentRequest.builder()
+                .id(999L)
+                .text("Updated comment")
+                .postId(888L)
+                .build();
+
+        // when & then
+        mockMvc.perform(put("/api/posts/{postId}/comments/{commentId}", postId, commentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+
+        verify(commentService, never()).updateComment(anyLong(), anyLong(), any(UpdateCommentRequest.class));
     }
 
     @Test

@@ -1,10 +1,16 @@
 package ru.blogback.myblogbackapp.dao;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.data.jdbc.DataJdbcTest;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import ru.blogback.myblogbackapp.config.TestDatabaseConfig;
+import ru.blogback.myblogbackapp.dao.mapper.PostRowMapper;
 import ru.blogback.myblogbackapp.model.Post;
 
 import java.util.List;
@@ -12,20 +18,23 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@DataJdbcTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
+@ActiveProfiles("test")
+@Sql(scripts = "/sql/schema.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
+@Import({PostDaoImpl.class, PostRowMapper.class, TestDatabaseConfig.class})
+
 class PostDaoIntegrationTest {
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
     private PostDao postDao;
 
-    @BeforeAll
-    void init() {
-        TestDatabaseConfig.initSchema();
-        postDao = TestDatabaseConfig.postDao();
-    }
-
     @BeforeEach
-    void clean() {
-        TestDatabaseConfig.clean();
+    void setUp() {
+        jdbcTemplate.execute("DELETE FROM posts");
     }
 
     @Test

@@ -66,7 +66,7 @@ public class CommentController {
             @Valid @RequestBody UpdateCommentRequest request) {
         log.info("PUT /api/posts/{}/comments/{} - updating comment", postId, commentId);
 
-        if (!request.id().equals(commentId) || !request.id().equals(postId)) {
+        if (!request.id().equals(commentId) || !request.postId().equals(postId)) {
             return ResponseEntity.badRequest().build();
         }
 

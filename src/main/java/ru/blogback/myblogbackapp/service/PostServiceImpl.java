@@ -101,10 +101,8 @@ public class PostServiceImpl implements PostService {
             throw new RuntimeException("Failed to update post with id: " + request.id());
         }
 
-        Post updatedPost = postDao.findById(request.id()).get();
-
-        log.info("Post updated successfully with id: {}", updatedPost.getId());
-        return postMapper.toResponse(updatedPost);
+        log.info("Post updated successfully with id: {}", existingPost.getId());
+        return postMapper.toResponse(existingPost);
     }
 
     @Override
@@ -130,17 +128,14 @@ public class PostServiceImpl implements PostService {
     public int incrementLikes(Long id) {
         log.info("Incrementing likes for post with id: {}", id);
 
-        if (!postDao.existsById(id)) {
-            throw new ResourceNotFoundException("Post not found with id: " + id);
-        }
-
         int updated = postDao.incrementLikes(id);
 
         if (updated == 0) {
-            throw new RuntimeException("Failed to increment likes for post with id: " + id);
+            throw new ResourceNotFoundException("Post with id {} not found or any error" + id);
         }
 
-        Post post = postDao.findById(id).get();
+        Post post = postDao.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Post not found with id: " + id));
 
         log.info("Likes incremented successfully for post id: {}, new likes count: {}", id, post.getLikesCount());
         return post.getLikesCount();
